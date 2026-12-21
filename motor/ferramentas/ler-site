@@ -1,0 +1,5 @@
+#!/bin/bash
+# Abre um site num navegador invisível (o do próprio Jarvis), espera o JavaScript montar a página
+# e imprime o texto e os links. Uso: ler-site https://exemplo.com
+if [ -z "$1" ]; then echo "uso: ler-site <url>"; exit 1; fi
+exec "/Applications/Jarvis.app/Contents/MacOS/Jarvis" --ler-site "$1" 2>/dev/null

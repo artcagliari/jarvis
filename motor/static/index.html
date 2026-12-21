@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="boot">
+    <canvas id="bootOrb" width="360" height="360"></canvas>
+    <h1>Oi, Arthur.</h1>
+    <p>Teu ajudante pessoal do dia a dia.</p>
+    <button id="bootBtn">Começar</button>
+  </div>
+
+  <div class="app">
+    <!-- ======================= lado esquerdo: conversa ======================= -->
+    <aside class="side">
+      <div class="side-top">
+        <div class="brand"><span class="brand-dot"></span>Jarvis</div>
+        <div class="health" id="health" title="">
+          <span class="h-dot" id="hClaude"></span><span class="h-dot" id="hVoice"></span><span class="h-dot" id="hVault"></span>
+        </div>
+      </div>
+
+      <div class="presence">
+        <canvas id="orb" width="440" height="440" title="Clique pra falar"></canvas>
+        <div class="status" id="status">Dormindo</div>
+        <div class="hint" id="hint">Duas palmas, <kbd>espaço</kbd> ou clique no círculo</div>
+      </div>
+
+      <div class="conv-bar">
+        <button class="conv-title" id="convTitle" title="Todas as conversas"><span id="convName">Conversa</span><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg></button>
+        <button class="conv-new" id="btnReset" title="Nova conversa (a atual fica salva)"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+      </div>
+
+      <div class="conv-panel hidden" id="convPanel">
+        <div class="conv-head"><b>Conversas</b><span>salvas também no Obsidian</span><button class="link" id="convClose">fechar</button></div>
+        <div class="conv-list" id="convList"></div>
+      </div>
+
+      <div class="chat" id="chat"></div>
+
+      <div class="anexos hidden" id="anexos"></div>
+      <form class="composer" id="composer">
+        <button type="button" class="clip" id="clipBtn" title="Anexar foto, vídeo, áudio ou PDF (ou arraste / cole aqui)">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20.5 11.5 12 20a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg>
+        </button>
+        <input type="file" id="clipFile" multiple accept="image/*,video/*,audio/*,.pdf,.heic,.heif,.mov" hidden>
+        <button type="button" class="mic" id="micBtn" title="Falar (espaço)">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        </button>
+        <input id="input" autocomplete="off" placeholder="Fala ou escreve: lê meus e-mails de hoje…">
+        <button type="submit" class="send" title="Enviar">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+        <button type="button" class="stop hidden" id="btnStop" title="Parar (Esc)">
+          <svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+        </button>
+      </form>
+
+      <div class="side-foot">
+        <label class="sw"><input type="checkbox" id="optContinuous" checked><i></i>Conversa contínua</label>
+        <label class="sw"><input type="checkbox" id="optClap" checked><i></i>Palmas</label>
+        <label class="sw"><input type="checkbox" id="optMute"><i></i>Mudo</label>
+      </div>
+      <div class="side-foot brain" title="Cérebro do Jarvis: modelo e quanto ele pensa antes de agir">
+        <label>Cérebro <select id="selModel"></select></label>
+        <label>Esforço <select id="selEffort"></select></label>
+      </div>
+    </aside>
+
+    <!-- ======================= lado direito: oficina ======================= -->
+    <section class="work">
+      <div class="work-bar">
+        <div class="seg" id="seg">
+          <button data-mode="whatsapp" class="on">WhatsApp</button>
+          <button data-mode="email">E-mail</button>
+          <button data-mode="meta">Instagram</button>
+          <button data-mode="estudio">Estúdio</button>
+          <button data-mode="activity">Atividade <span class="badge hidden" id="actBadge"></span></button>
+        </div>
+        <div class="app-tabs" id="appTabs" hidden></div>
+        <div class="grow"></div>
+        <button class="icon" id="waReload" title="Recarregar o WhatsApp">↻</button>
+      </div>
+
+      <div class="work-body mode-whatsapp" id="workBody">
+        <div class="card wa-card" id="waCard"></div>
+        <div class="card est-card" id="estCard">
+          <div class="est-top">
+            <div class="est-title"><span class="est-dot"></span><b>Estúdio</b><span id="estCount"></span></div>
+            <div class="seg est-seg" id="estFiltros">
+              <button data-t="" class="on">Tudo</button><button data-t="video">Vídeos</button><button data-t="imagem">Artes</button><button data-t="pdf">E-books</button><button data-t="pagina">Páginas</button><button data-t="audio">Áudios</button>
+            </div>
+            <div class="grow"></div>
+            <input class="est-q" id="estQ" placeholder="Buscar" spellcheck="false">
+            <button class="est-tog est-selb" id="estSelB" title="Escolher vários para apagar ou mover">Selecionar</button>
+            <label class="est-tog" title="Mostrar também os modelos"><input type="checkbox" id="estModelos"><span>Modelos</span></label>
+            <select class="est-dest" id="estDest" title="Pasta onde as fotos e vídeos vão ficar"></select>
+            <input class="est-q hidden" id="estNova" placeholder="Nome da pasta e Enter" spellcheck="false">
+            <button class="est-add" id="estAdd" title="Adicionar fotos, vídeos, áudios ou PDFs (ou arraste para cá)">＋ Adicionar</button>
+            <input type="file" id="estFile" multiple accept="image/*,video/*,audio/*,.pdf,.heic,.heif,.mov" hidden>
+          </div>
+          <div class="est-pastas" id="estPastasBar"></div>
+          <div class="est-grid" id="estGrid"></div>
+          <div class="est-selbar hidden" id="estSelBar"><span id="estSelN">0 selecionados</span><select id="estSelMover" title="Mover os selecionados para outra pasta"></select><button class="est-btn perigo" id="estSelApagar">Mandar para a Lixeira</button><button class="est-btn" id="estSelSair">Cancelar</button></div>
+          <div class="est-drop hidden" id="estDrop"><div><div class="big">⤓</div><b>Solte para adicionar ao Estúdio</b><span>Fotos, vídeos, áudios e PDFs</span></div></div>
+          <div class="est-up hidden" id="estUp"><span id="estUpTxt"></span><div class="bar"><i id="estUpBar"></i></div></div>
+          <div class="est-viewer hidden" id="estViewer">
+            <div class="est-stage" id="estStage"></div>
+            <aside class="est-info">
+              <button class="est-x" id="estClose" title="Fechar (Esc)">✕</button>
+              <div class="est-kind" id="estKind"></div>
+              <h3 id="estNome"></h3>
+              <div class="est-meta" id="estMeta"></div>
+              <div class="est-acts">
+                <button class="est-btn pri" id="estPost">Postar no Instagram</button>
+                <button class="est-btn" id="estPedir">Pedir ao Jarvis com este arquivo</button>
+                <button class="est-btn" id="estAbrir">Abrir no Mac</button>
+                <button class="est-btn" id="estFinder">Mostrar no Finder</button>
+                <select class="est-btn est-mover" id="estMover" title="Mover para outra pasta"></select>
+                <button class="est-btn perigo" id="estApagar">Mandar para a Lixeira</button>
+              </div>
+              <div class="grow"></div>
+              <div class="est-nav"><button id="estPrevB">‹ Anterior</button><button id="estNextB">Próximo ›</button></div>
+            </aside>
+          </div>
+        </div>
+        <div class="card meta-card" id="metaCard">
+          <div class="card-head meta-head">
+            <button type="button" class="mail-nav" id="metaBack" title="Voltar">‹</button>
+            <button type="button" class="mail-nav" id="metaHome" title="Início do Business Suite">⌂</button>
+            <button type="button" class="mail-nav" id="metaNew" title="Criar post">＋ Post</button>
+            <span class="meta-tip">Meta Business Suite · o Jarvis deixa o post pronto, quem clica em Publicar ou Agendar é você</span>
+          </div>
+          <div class="meta-body" id="metaBody"></div>
+        </div>
+        <div class="card mail-card" id="mailCard">
+          <div class="card-head mail-head">
+            <select id="mailProv" title="Qual e-mail">
+              <option value="jarvis">Caixa do Jarvis (Gmail e outros)</option><option value="outlook">Site do Outlook / Hotmail</option><option value="icloud">Site do iCloud</option><option value="yahoo">Site do Yahoo</option>
+            </select>
+            <button type="button" class="mail-nav" id="mailBack" title="Voltar">‹</button>
+            <button type="button" class="mail-nav" id="mailHome" title="Voltar para a caixa de entrada">⌂</button>
+            <button type="button" class="mail-nav" id="mailOut" title="Abrir o webmail no navegador">↗</button>
+            <div class="grow"></div>
+            <span class="mail-stat" id="mailStat">…</span>
+            <button class="mail-btn" id="mailLinkBtn">Conectar ao Jarvis</button>
+          </div>
+          <form class="mail-form hidden" id="mailForm" autocomplete="off">
+            <b>Conectar o e-mail ao Jarvis</b>
+            <p>Assim o Jarvis lê a tua caixa e prepara rascunhos. Ele nunca envia sozinho: quem manda é você.</p>
+            <label>Teu e-mail <input id="mailAddr" type="email" required spellcheck="false" placeholder="voce@gmail.com"></label>
+            <label>Senha de app <input id="mailPass" type="password" required placeholder="não é a senha normal"></label>
+            <p class="mail-help" id="mailHelp"></p>
+            <div class="mail-row"><button type="button" class="link" id="mailCancel">cancelar</button><button type="submit" class="mail-btn" id="mailGo">Conectar</button></div>
+            <p class="mail-err" id="mailErr"></p>
+            <div class="mail-google">
+              <b>Gmail sem senha de app? Entre com o Google</b>
+              <p>Precisa de um "cliente OAuth" seu, criado uma vez no Google Cloud (o passo a passo está no LEIA-ME do Jarvis). Escolha o arquivo JSON dele e faça o login no Safari.</p>
+              <div class="mail-row"><input type="file" id="gJson" accept=".json,application/json"><button type="button" class="mail-btn" id="gGo">Entrar com o Google</button></div>
+              <p class="mail-err" id="gErr"></p>
+            </div>
+          </form>
+          <div class="mail-web" id="mailWeb"></div>
+          <div class="inbox hidden" id="inbox">
+            <div class="inbox-bar">
+              <input id="inboxQ" placeholder="Buscar nos e-mails…" spellcheck="false">
+              <label class="sw"><input type="checkbox" id="inboxUnread"><i></i>Não lidos</label>
+              <button type="button" class="mail-nav" id="inboxReload" title="Atualizar">↻</button>
+            </div>
+            <div class="inbox-body">
+              <div class="inbox-list" id="inboxList"></div>
+              <div class="inbox-read" id="inboxRead"><div class="inbox-empty">Escolha um e-mail para ler.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card code-card">
+          <div class="card-head">
+            <div class="tabs" id="fileTabs"></div>
+            <div class="grow"></div>
+            <span class="pill hidden" id="writingPill"><span class="pulse"></span>escrevendo</span>
+            <select id="fileSel" title="Abrir arquivo"><option value="">Arquivos…</option></select>
+          </div>
+          <div class="code-scroll" id="codeScroll">
+            <div class="code-empty" id="codeEmpty">O código aparece aqui, letra por letra, enquanto o Jarvis escreve.</div>
+            <pre class="code hidden" id="code"></pre>
+          </div>
+        </div>
+
+        <div class="card preview-card">
+          <div class="card-head browser">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <div class="url" id="url">—</div>
+            <button class="icon" id="btnReload" title="Recarregar">↻</button>
+            <a class="icon" id="btnOpen" target="_blank" title="Abrir fora">↗</a>
+          </div>
+          <div class="frame-wrap">
+            <iframe id="frame" title="preview"></iframe>
+            <div class="empty" id="emptyPreview">
+              <div class="empty-title">Nada por aqui ainda</div>
+              <div>Experimenta: <em>“Jarvis, o que chegou de importante no meu e-mail hoje?”</em></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card activity-card">
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

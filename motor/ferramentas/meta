@@ -1,0 +1,3 @@
+#!/bin/bash
+# Instagram/Facebook do Arthur pelo Meta Business Suite (aba Instagram do Jarvis). Só prepara; não publica.
+exec "$HOME/Library/Application Support/Jarvis/motor/.venv/bin/python" "$(dirname "$0")/../meta_tool.py" "$@"

@@ -1,0 +1,4 @@
+#!/bin/bash
+# WhatsApp do Arthur, pela aba WhatsApp do Jarvis. Uso:
+#   whatsapp status | whatsapp conversas [--nao-lidas] [N] | whatsapp ler "Nome" [N] | whatsapp enviar "Nome" "texto"
+exec "$HOME/Library/Application Support/Jarvis/motor/.venv/bin/python" "$(dirname "$0")/../whatsapp_tool.py" "$@"

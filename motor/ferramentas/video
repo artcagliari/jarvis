@@ -1,0 +1,3 @@
+#!/bin/bash
+# Vídeo sem pessoa, narração, legenda animada, quadros e PDF. Saídas em ~/Documents/Jarvis/Marketing.
+exec "$HOME/Library/Application Support/Jarvis/motor/.venv/bin/python" "$(dirname "$0")/../video_tool.py" "$@"

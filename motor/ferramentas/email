@@ -1,0 +1,4 @@
+#!/bin/bash
+# E-mail do Arthur para o Jarvis. Ajuda: email --help
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+exec "$DIR/.venv/bin/python" "$DIR/email_tool.py" "$@"
