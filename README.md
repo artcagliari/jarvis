@@ -1,11 +1,7 @@
-<p align="center"><img src="app/icon.svg" width="140" alt="Logo do Lume"></p>
-
-<h1 align="center">Lume</h1>
+# J.A.R.V.I.S.
 
 **Assistente pessoal por voz para macOS, que roda no próprio Mac.**
 Bate duas palmas, fala o que precisa, e ele resolve: lê e-mail e WhatsApp, prepara respostas, organiza arquivos, pesquisa na web e produz conteúdo de marketing. Tudo com uma regra de ouro: **nada sai sem a sua aprovação.**
-
-> Lume é o novo nome do projeto, antes chamado Jarvis. O código ainda usa o nome interno "Jarvis" (por exemplo, no `Jarvis.app`).
 
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
