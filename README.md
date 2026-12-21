@@ -1,4 +1,6 @@
-# Lume
+<p align="center"><img src="app/icon.svg" width="140" alt="Logo do Lume"></p>
+
+<h1 align="center">Lume</h1>
 
 **Assistente pessoal por voz para macOS, que roda no próprio Mac.**
 Bate duas palmas, fala o que precisa, e ele resolve: lê e-mail e WhatsApp, prepara respostas, organiza arquivos, pesquisa na web e produz conteúdo de marketing. Tudo com uma regra de ouro: **nada sai sem a sua aprovação.**
