@@ -42,6 +42,7 @@ Bate duas palmas, fala o que precisa, e ele resolve: lê e-mail e WhatsApp, prep
 - **WhatsApp**: aba com WhatsApp Web embutido; o agente lista conversas, lê e prepara mensagens por uma ponte local autenticada.
 - **Aprovações**: qualquer comando fora da lista liberada vira um cartão de aprovação (servidor MCP próprio) que você aprova ou nega por voz ou clique. Sem resposta, conta como negado.
 - **Equipe de marketing**: sete especialistas (pesquisa, roteiro, gravação, calendário, ofertas, resultados e lives) com quem dá para conversar um a um ou em reunião. O que eles decidem vai para a Central: quadro de roteiros, calendário, passo a passo para gravar, editar e postar, e teleprompter.
+- **Fotos com o ChatGPT Image**: o Claude escreve o comando, o ChatGPT cria a foto e a edição (título, corte, cor, montagem) fica com o Claude. Funciona pelo Codex CLI com o login da assinatura (sem chave de API).
 - **Lives com IA**: projetos com roteiro por blocos, o que o chat decide, checklist de segurança e relógio.
 - **Estúdio de marketing**: gera vídeos curtos com narração e legenda (ffmpeg + Remotion), artes, e-books em PDF e prepara posts no Meta Business Suite.
 - **Memória no Obsidian**: preferências e fatos ficam num cofre de notas que ele lê a cada conversa.
@@ -62,6 +63,7 @@ motor/               servidor local (Python)
   whatsapp_tool.py   cliente da ponte do WhatsApp
   central.py         ideias, roteiros, calendário, lives e perfil (um JSON por item)
   central_mcp.py     ferramentas da Central para o Claude Code (MCP)
+  imagem_mcp.py      fotos pelo ChatGPT Image (Codex CLI)
   equipe.py          quem é cada pessoa da equipe
   skills/            como a equipe trabalha
   video_tool.py      estúdio: narração, quadros, legendas, montagem de vídeo

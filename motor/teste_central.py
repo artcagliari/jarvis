@@ -5,6 +5,7 @@ from pathlib import Path
 
 from central import Central, Erro
 import equipe
+import imagem_mcp
 
 
 class TesteCentral(unittest.TestCase):
@@ -51,6 +52,20 @@ class TesteCentral(unittest.TestCase):
         self.assertEqual((self.c.marca()["nicho"], self.c.marca()["meta_semana"]), ("IA", 21))
         with self.assertRaises(Erro):
             self.c.salvar_marca({"meta_semana": "muitos"})
+
+    def test_destino_da_imagem(self):
+        antes, imagem_mcp.ROOT = imagem_mcp.ROOT, Path(self.tmp.name).resolve()
+        try:
+            p = imagem_mcp.destino("Marketing/Projeto/capa.jpg")
+            p.write_bytes(b"x")
+            self.assertEqual(imagem_mcp.destino("Projeto/capa.jpg").name, "capa-v2.jpg")
+            for ruim in ("../fora/x.png", "/etc/x.png", "x.png", "Projeto/x.sh", "Meus arquivos/x.png", ".central/x.png"):
+                with self.assertRaises(ValueError):
+                    imagem_mcp.destino(ruim)
+            with self.assertRaises(ValueError):
+                imagem_mcp.referencia("../../etc/passwd")
+        finally:
+            imagem_mcp.ROOT = antes
 
     def test_equipe(self):
         self.assertIn("LIA", equipe.prompt("lia"))

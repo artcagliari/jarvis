@@ -167,7 +167,7 @@ function desenhar(forca) {
   if (mesma) { el.scrollTop = topo; el.querySelectorAll('[data-rol], .corpo').forEach((x, i) => (x.scrollTop = rol[i] || 0)); } else el.scrollTop = 0;
 }
 function estCriar() {
-  const itens = [['Vídeo animado', 'caio', 'Quero criar um vídeo animado sobre '], ['Capa ou arte', 'duda', 'Quero uma arte para o Instagram sobre '], ['Legendar um vídeo', 'caio', 'Coloca legenda no vídeo '], ['E-book', 'malu', 'Quero um e-book sobre '], ['Página de venda', 'malu', 'Quero uma página de venda para ']];
+  const itens = [['Criar foto com IA', 'duda', 'Cria uma foto de '], ['Vídeo animado', 'caio', 'Quero criar um vídeo animado sobre '], ['Capa ou arte', 'duda', 'Quero uma arte para o Instagram sobre '], ['Legendar um vídeo', 'caio', 'Coloca legenda no vídeo '], ['E-book', 'malu', 'Quero um e-book sobre '], ['Página de venda', 'malu', 'Quero uma página de venda para ']];
   $('#estCriar').innerHTML = itens.map(([t], i) => `<button data-i="${i}">${t}</button>`).join('');
   $('#estCriar').querySelectorAll('button').forEach((b) => (b.onclick = () => escrever(itens[b.dataset.i][2], itens[b.dataset.i][1])));
 }
@@ -222,6 +222,7 @@ cent().addEventListener('drop', async (e) => {
 window.CENTRAL = {
   abrir(m) { C.view = m; C.aberto = C.live = null; if (TELAS[m]) desenhar(true); },
   mudou(ev) { clearTimeout(C.t); C.t = setTimeout(carregar, 250); if (S.state === 'thinking' && ev.acao === 'salvo' && ev.titulo) avisar(`Atualizado: ${ev.titulo}`, 'Ver', () => { setMode(ev.colecao === 'projetos' ? 'lives' : ev.colecao === 'conteudos' ? 'quadro' : 'hoje'); if (ev.colecao === 'conteudos') { C.aberto = ev.id; C.aba = 'roteiro'; } if (ev.colecao === 'projetos') C.live = ev.id; carregar(); }); },
+  escrever,
   voz: () => membro(S.agente)?.voz,
   ocupada: () => !$('#tele').classList.contains('hidden'),
   opcoes: (p) => '<option value="">Ligar a um roteiro…</option>' + (C.d?.conteudos || []).filter((c) => c.etapa !== 'publicado').map((c) => `<option value="${c.id}">${(c.arquivos || []).includes(p) ? '✓ ' : ''}${escH(c.titulo)}</option>`).join(''),

@@ -1038,6 +1038,7 @@ function abrirEst(i) {
   $('#estApagar').hidden = $('#estMover').hidden = ehModelo;
   estConfirmaReset($('#estApagar'));
   $('#estMover').innerHTML = estOpcoesMover('Mover para a pasta…', estTopo(x));
+  $('#estEditar').hidden = x.tipo !== 'imagem' || ehModelo;
   $('#estUsar').hidden = ehModelo; $('#estUsar').innerHTML = window.CENTRAL?.opcoes(x.p) || '';
   const meta = [['Projeto', estPasta(x)], ['Tamanho', estTam(x.tam)], ['Criado', new Date(x.quando * 1000).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })]];
   const desenha = (extra = []) => { $('#estMeta').innerHTML = [...extra, ...meta].map(([a, b]) => `<dt>${a}</dt><dd>${escH(b)}</dd>`).join(''); };
@@ -1123,6 +1124,7 @@ $('#estSelMover').onchange = async (e) => { await estMover([...EST.marc], e.targ
 $('#estPrevB').onclick = () => estPasso(-1);
 $('#estNextB').onclick = () => estPasso(1);
 const estPost = (rota) => { const x = EST.vis[EST.sel]; if (x) fetch(rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ p: x.p }) }); };
+$('#estEditar').onclick = () => { const x = EST.vis[EST.sel]; if (x) window.CENTRAL?.escrever(`Edita a imagem "${x.p}": `, 'caio'); };
 $('#estUsar').onchange = (e) => { const x = EST.vis[EST.sel]; if (x && e.target.value) window.CENTRAL?.anexar(e.target.value, x.p); };
 $('#estFinder').onclick = () => estPost('/api/estudio/finder');
 $('#estAbrir').onclick = () => estPost('/api/estudio/abrir');

@@ -4,7 +4,7 @@ import json, os, shutil, subprocess, sys, tempfile, urllib.request, urllib.error
 from pathlib import Path
 
 MOTOR = Path(__file__).resolve().parent
-MKT = Path.home() / "Documents/Jarvis/Marketing"
+MKT = Path(os.path.expanduser(os.environ.get("JARVIS_HOME", "~/Documents/Jarvis"))) / "Marketing"
 FF = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 FONTE = next((f for f in ("/System/Library/Fonts/Supplemental/Arial Black.ttf", "/System/Library/Fonts/Supplemental/Impact.ttf",
                           "/System/Library/Fonts/Supplemental/Arial Bold.ttf") if os.path.exists(f)), None)
