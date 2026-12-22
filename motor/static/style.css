@@ -170,7 +170,6 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border-radius: 5px; background: 
 .link:hover { color: var(--text); }
 
 /* ---------------- oficina ---------------- */
-.work-bar { display: flex; align-items: center; gap: 10px; }
 .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); }
 .seg button { border: 0; background: transparent; color: var(--soft); padding: 6px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: .15s; }
 .seg button:hover { color: var(--text); }
@@ -269,8 +268,6 @@ body.in-app::before { content: ""; position: fixed; top: 0; left: 0; right: 0; h
 .work-body.mode-activity .wa-card { visibility: hidden; pointer-events: none; }
 .work-body.mode-whatsapp .activity-card { display: none; }
 .work-body.mode-activity .activity-card { display: flex; position: absolute; inset: 0; }
-.work-bar .grow { flex: 1; }
-.work-bar .icon { background: var(--card); border: 1px solid var(--line); color: var(--soft); border-radius: 9px; width: 32px; height: 30px; cursor: pointer; }
 
 /* E-mail */
 .mail-card { position: absolute; inset: 0; }

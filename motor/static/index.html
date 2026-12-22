@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jarvis</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="central.css">
 </head>
 <body>
   <div id="boot">
     <canvas id="bootOrb" width="360" height="360"></canvas>
-    <h1>Oi, Arthur.</h1>
-    <p>Teu ajudante pessoal do dia a dia.</p>
+    <h1>Oi, Artur.</h1>
+    <p>Seu assistente e gerente de marketing.</p>
     <button id="bootBtn">Começar</button>
   </div>
 
@@ -42,6 +43,7 @@
 
       <div class="chat" id="chat"></div>
 
+      <div class="falando hidden" id="falando"></div>
       <div class="anexos hidden" id="anexos"></div>
       <form class="composer" id="composer">
         <button type="button" class="clip" id="clipBtn" title="Anexar foto, vídeo, áudio ou PDF (ou arraste / cole aqui)">
@@ -71,40 +73,57 @@
       </div>
     </aside>
 
+    <!-- ======================= trilho: onde ir ======================= -->
+    <nav class="rail" id="seg" aria-label="Telas do Jarvis">
+      <small>Conteúdo</small>
+      <button data-mode="hoje" class=on><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/></svg><span>Hoje</span></button>
+      <button data-mode="equipe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.9c2 .7 3.2 2.400 3.5 5.100"/></svg><span>Equipe</span></button>
+      <button data-mode="quadro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4.500" height="16" rx="1.500"/><rect x="10" y="4" width="4.500" height="10" rx="1.500"/><rect x="16" y="4" width="4.500" height="13" rx="1.500"/></svg><span>Roteiros</span></button>
+      <button data-mode="calendario"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg><span>Calendário</span></button>
+      <button data-mode="estudio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="m10 9.500 5 2.500-5 2.500Z"/></svg><span>Estúdio</span></button>
+      <button data-mode="lives"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.500"/><path d="M7.500 16.500a6.400 6.400 0 0 1 0-9M16.500 7.500a6.400 6.400 0 0 1 0 9M4.700 19.300a10.300 10.300 0 0 1 0-14.600M19.300 4.700a10.300 10.300 0 0 1 0 14.600"/></svg><span>Lives</span></button>
+      <button data-mode="meta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.600"/><path d="M16.800 7.200h.01"/></svg><span>Instagram</span></button>
+      <small>Dia a dia</small>
+      <button data-mode="whatsapp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19Z"/><path d="M9 9.500c.3 2.600 2.300 4.700 5 5"/></svg><span>WhatsApp</span></button>
+      <button data-mode="email"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m4.500 7.500 7.500 5.500 7.500-5.500"/></svg><span>E-mail</span></button>
+      <button data-mode="activity"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.500-7 5 14 2.500-7h4"/></svg><span>Atividade</span><i class="badge hidden" id="actBadge"></i></button>
+      <div class="grow"></div>
+      <button id="railChat" title="Esconder ou mostrar a conversa" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M9.500 5v14"/></svg><span>Conversa</span></button>
+    </nav>
+
     <!-- ======================= lado direito: oficina ======================= -->
     <section class="work">
-      <div class="work-bar">
-        <div class="seg" id="seg">
-          <button data-mode="whatsapp" class="on">WhatsApp</button>
-          <button data-mode="email">E-mail</button>
-          <button data-mode="meta">Instagram</button>
-          <button data-mode="estudio">Estúdio</button>
-          <button data-mode="activity">Atividade <span class="badge hidden" id="actBadge"></span></button>
-        </div>
-        <div class="app-tabs" id="appTabs" hidden></div>
-        <div class="grow"></div>
-        <button class="icon" id="waReload" title="Recarregar o WhatsApp">↻</button>
-      </div>
-
-      <div class="work-body mode-whatsapp" id="workBody">
-        <div class="card wa-card" id="waCard"></div>
+      <div class="app-tabs" id="appTabs" hidden></div>
+      <div class="work-body mode-hoje" id="workBody">
+        <div class="card central" id="central" aria-live="off"></div>
+        <div class="card wa-card"><div class="card-head"><b>WhatsApp</b><div class="grow"></div><button class="mail-nav" id="waReload" title="Recarregar o WhatsApp">↻</button></div><div class="wa-corpo" id="waCard"></div></div>
         <div class="card est-card" id="estCard">
           <div class="est-top">
-            <div class="est-title"><span class="est-dot"></span><b>Estúdio</b><span id="estCount"></span></div>
-            <div class="seg est-seg" id="estFiltros">
-              <button data-t="" class="on">Tudo</button><button data-t="video">Vídeos</button><button data-t="imagem">Artes</button><button data-t="pdf">E-books</button><button data-t="pagina">Páginas</button><button data-t="audio">Áudios</button>
-            </div>
+            <h2 class="est-title">Estúdio <span id="estCount"></span></h2>
             <div class="grow"></div>
-            <input class="est-q" id="estQ" placeholder="Buscar" spellcheck="false">
-            <button class="est-tog est-selb" id="estSelB" title="Escolher vários para apagar ou mover">Selecionar</button>
-            <label class="est-tog" title="Mostrar também os modelos"><input type="checkbox" id="estModelos"><span>Modelos</span></label>
-            <select class="est-dest" id="estDest" title="Pasta onde as fotos e vídeos vão ficar"></select>
-            <input class="est-q hidden" id="estNova" placeholder="Nome da pasta e Enter" spellcheck="false">
-            <button class="est-add" id="estAdd" title="Adicionar fotos, vídeos, áudios ou PDFs (ou arraste para cá)">＋ Adicionar</button>
+            <input class="est-q" id="estQ" placeholder="Buscar arquivo" aria-label="Buscar no Estúdio" spellcheck="false">
+            <details class="est-mais" id="estMais"><summary title="Opções">Opções</summary><div>
+              <button class="est-tog est-selb" id="estSelB">Selecionar vários</button>
+              <label class="est-tog"><input type="checkbox" id="estModelos"><span>Mostrar modelos prontos</span></label>
+              <label class="est-guardar">Guardar os novos em <select class="est-dest" id="estDest"></select><input class="est-q hidden" id="estNova" placeholder="Nome da pasta e Enter" spellcheck="false"></label>
+            </div></details>
+            <button class="est-add" id="estAdd" title="Adicionar fotos, vídeos, áudios ou PDFs (ou arraste para cá)">Adicionar</button>
             <input type="file" id="estFile" multiple accept="image/*,video/*,audio/*,.pdf,.heic,.heif,.mov" hidden>
           </div>
-          <div class="est-pastas" id="estPastasBar"></div>
-          <div class="est-grid" id="estGrid"></div>
+          <div class="est-corpo">
+            <aside class="est-lado">
+              <small>Projetos</small>
+              <div class="est-pastas" id="estPastasBar"></div>
+              <small>Criar com a equipe</small>
+              <div class="est-criar" id="estCriar"></div>
+            </aside>
+            <div class="est-main">
+              <div class="seg est-seg" id="estFiltros">
+                <button data-t="" class="on">Tudo</button><button data-t="video">Vídeos</button><button data-t="imagem">Artes e fotos</button><button data-t="pdf">E-books</button><button data-t="pagina">Páginas</button><button data-t="audio">Áudios</button>
+              </div>
+              <div class="est-grid" id="estGrid"></div>
+            </div>
+          </div>
           <div class="est-selbar hidden" id="estSelBar"><span id="estSelN">0 selecionados</span><select id="estSelMover" title="Mover os selecionados para outra pasta"></select><button class="est-btn perigo" id="estSelApagar">Mandar para a Lixeira</button><button class="est-btn" id="estSelSair">Cancelar</button></div>
           <div class="est-drop hidden" id="estDrop"><div><div class="big">⤓</div><b>Solte para adicionar ao Estúdio</b><span>Fotos, vídeos, áudios e PDFs</span></div></div>
           <div class="est-up hidden" id="estUp"><span id="estUpTxt"></span><div class="bar"><i id="estUpBar"></i></div></div>
@@ -117,6 +136,7 @@
               <div class="est-meta" id="estMeta"></div>
               <div class="est-acts">
                 <button class="est-btn pri" id="estPost">Postar no Instagram</button>
+                <select class="est-btn est-mover" id="estUsar" title="Ligar este arquivo a um roteiro"></select>
                 <button class="est-btn" id="estPedir">Pedir ao Jarvis com este arquivo</button>
                 <button class="est-btn" id="estAbrir">Abrir no Mac</button>
                 <button class="est-btn" id="estFinder">Mostrar no Finder</button>
@@ -213,6 +233,12 @@
     </section>
   </div>
 
+  <div class="tele hidden" id="tele" role="dialog" aria-label="Teleprompter"></div>
+  <div class="aviso hidden" id="aviso" role="status"></div>
+
   <script src="app.js"></script>
+  <script src="central.js"></script>
+  <script src="roteiro.js"></script>
+  <script src="lives.js"></script>
 </body>
 </html>

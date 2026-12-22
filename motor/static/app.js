@@ -6,7 +6,7 @@ const S = {
   level: 0, noise: 0.01, rmsHist: [],
   rec: null, vad: null,
   turn: null, liveNote: null, pendingNotes: [],
-  project: null, audio: null, unseen: 0, mode: 'whatsapp',
+  project: null, audio: null, unseen: 0, mode: 'hoje', agente: null,
   draft: null, tabs: [], file: null,
 };
 const STATUS = {
@@ -87,7 +87,8 @@ function ask(text) {
     const sep = document.createElement('div'); sep.className = 'feed-sep';
     sep.textContent = '“' + (text || 'Olha isso.').slice(0, 90) + '” + ' + anexos.length + ' anexo' + (anexos.length > 1 ? 's' : '');
     $('#feed').appendChild(sep);
-    if (send({ type: 'ask', text, anexos: anexos.map((a) => a.p) })) { setState('thinking'); turnEl(); ANX.lista = []; anxRender(); }
+    S.voz = window.CENTRAL?.voz();
+    if (send({ type: 'ask', text, anexos: anexos.map((a) => a.p), agente: S.agente })) { setState('thinking'); turnEl(); ANX.lista = []; anxRender(); }
     return;
   }
   if (!text) return;
@@ -99,7 +100,8 @@ function ask(text) {
   sep.className = 'feed-sep';
   sep.textContent = '“' + (text.length > 90 ? text.slice(0, 90) + '…' : text) + '”';
   $('#feed').appendChild(sep);
-  if (send({ type: 'ask', text })) { setState('thinking'); turnEl(); }
+  S.voz = window.CENTRAL?.voz();
+  if (send({ type: 'ask', text, agente: S.agente })) { setState('thinking'); turnEl(); }
 }
 
 // ============================================================ eventos do motor
@@ -169,6 +171,8 @@ function onEvent(ev) {
       addMsg('error', ev.text);
       setState('idle');
       break;
+
+    case 'central': window.CENTRAL?.mudou(ev); break;
 
     case 'approval': showApproval(ev); break;
 
@@ -353,7 +357,7 @@ function showApproval(ev) {
   speak('Preciso da tua aprovação. ' + (ev.why ? ev.why + '.' : '') + ' Posso?', true);
 }
 
-// ============================================================ e-mail: só o Arthur envia
+// ============================================================ e-mail: só o Artur envia
 let shownDraft = null;
 async function checkEmail() {
   let d;
@@ -653,7 +657,7 @@ async function boot() {
   $('#boot').classList.add('out');
   setTimeout(() => $('#boot').remove(), 600);
   setState('idle');
-  speak('Às suas ordens, Arthur.', false);
+  speak('Às suas ordens, Artur.', false);
 }
 function micBlocked(e) {
   const d = addMsg('error', '');
@@ -765,7 +769,7 @@ async function speak(text, allowFollow) {
   setState('speaking');
   if (S.cfg.tts) {
     try {
-      const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+      const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voz: S.voz }) });
       if (r.ok && r.status === 200) {
         if (S.state !== 'speaking') return;
         const a = new Audio(URL.createObjectURL(await r.blob()));
@@ -933,14 +937,16 @@ $('#input').addEventListener('paste', (e) => {
 $('#composer').onsubmit = (e) => { e.preventDefault(); const i = $('#input'); if (ask(i.value) !== false) i.value = ''; };
 $('#fileSel').onchange = (e) => { if (e.target.value) openFile(e.target.value); e.target.value = ''; };
 $('#btnReload').onclick = reloadPreview;
-document.querySelectorAll('#seg button').forEach((b) => (b.onclick = () => {
-  S.mode = b.dataset.mode;
-  document.querySelectorAll('#seg button').forEach((x) => x.classList.toggle('on', x === b));
+function setMode(m) {
+  S.mode = m;
+  document.querySelectorAll('#seg button[data-mode]').forEach((x) => { const on = x.dataset.mode === m; x.classList.toggle('on', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
   $('#workBody').className = 'work-body mode-' + S.mode;
+  window.CENTRAL?.abrir(m);
   if (S.mode === 'activity') { S.unseen = 0; $('#actBadge').classList.add('hidden'); }
   if (S.mode === 'meta') mountMeta();
   if (S.mode === 'estudio') loadEstudio();
-}));
+}
+document.querySelectorAll('#seg button[data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 
 // Estúdio: galeria de tudo o que o Jarvis criou em Documentos/Jarvis/Marketing
 const EST = { filtro: '', q: '', modelos: false, todos: [], vis: [], sel: -1, assinatura: '', pasta: '', pastas: [], selMode: false, marc: new Set(), fechados: new Set() };
@@ -979,8 +985,8 @@ async function loadEstudio(force) {
   EST.assinatura = ass;
   const cont = {}; base.forEach((x) => { const t = estTopo(x); cont[t] = (cont[t] || 0) + 1; });
   const nomes = EST.pastas.filter((p) => cont[p] || p === EST.pasta);
-  $('#estPastasBar').innerHTML = `<button data-p="" class="${EST.pasta ? '' : 'on'}"><b>Todas</b><small>${base.length}</small></button>` +
-    nomes.map((p) => `<button data-p="${escH(p)}" class="${p === EST.pasta ? 'on' : ''}"><b>📁 ${escH(p)}</b><small>${cont[p] || 0}</small></button>`).join('');
+  $('#estPastasBar').innerHTML = `<button data-p="" class="${EST.pasta ? '' : 'on'}"><b>Tudo</b><small>${base.length}</small></button>` +
+    nomes.map((p) => `<button data-p="${escH(p)}" class="${p === EST.pasta ? 'on' : ''}"><b>${escH(p)}</b><small>${cont[p] || 0}</small></button>`).join('');
   $('#estPastasBar').querySelectorAll('button').forEach((b) => (b.onclick = () => { EST.pasta = b.dataset.p; loadEstudio(true); }));
   $('#estCard').classList.toggle('selecionando', EST.selMode);
   estSelBar();
@@ -1032,6 +1038,7 @@ function abrirEst(i) {
   $('#estApagar').hidden = $('#estMover').hidden = ehModelo;
   estConfirmaReset($('#estApagar'));
   $('#estMover').innerHTML = estOpcoesMover('Mover para a pasta…', estTopo(x));
+  $('#estUsar').hidden = ehModelo; $('#estUsar').innerHTML = window.CENTRAL?.opcoes(x.p) || '';
   const meta = [['Projeto', estPasta(x)], ['Tamanho', estTam(x.tam)], ['Criado', new Date(x.quando * 1000).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })]];
   const desenha = (extra = []) => { $('#estMeta').innerHTML = [...extra, ...meta].map(([a, b]) => `<dt>${a}</dt><dd>${escH(b)}</dd>`).join(''); };
   desenha();
@@ -1116,6 +1123,7 @@ $('#estSelMover').onchange = async (e) => { await estMover([...EST.marc], e.targ
 $('#estPrevB').onclick = () => estPasso(-1);
 $('#estNextB').onclick = () => estPasso(1);
 const estPost = (rota) => { const x = EST.vis[EST.sel]; if (x) fetch(rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ p: x.p }) }); };
+$('#estUsar').onchange = (e) => { const x = EST.vis[EST.sel]; if (x && e.target.value) window.CENTRAL?.anexar(e.target.value, x.p); };
 $('#estFinder').onclick = () => estPost('/api/estudio/finder');
 $('#estAbrir').onclick = () => estPost('/api/estudio/abrir');
 $('#estPost').onclick = () => { const x = EST.vis[EST.sel]; if (x) ask(`Prepara um post no Instagram com o arquivo ~/Documents/Jarvis/Marketing/${x.p}: escreve a legenda, sugere o horário e deixa montado no Business Suite.`); };
@@ -1127,7 +1135,7 @@ document.addEventListener('keydown', (e) => {
 }, true);
 setInterval(() => { if (S.mode === 'estudio' && !document.hidden) loadEstudio(); }, 4000);
 
-// adicionar fotos e vídeos do Arthur (botão ou arrastar para a aba)
+// adicionar fotos e vídeos do Artur (botão ou arrastar para a aba)
 function estPastas() {
   const sel = $('#estDest'), atual = sel.value || 'Meus arquivos';
   const pastas = [...new Set(['Meus arquivos', ...(EST.extras || []), ...EST.pastas.filter((p) => p !== 'Anexos')])];
@@ -1205,7 +1213,7 @@ function mountMeta() {
   $('#metaNew').onclick = () => w().loadURL('https://business.facebook.com/latest/composer/');
 }
 document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.target.closest?.('input, select, textarea, button, summary, a, [contenteditable], [tabindex]') || window.CENTRAL?.ocupada()) return;
   if (e.code === 'Space') { e.preventDefault(); startListening(); }
   if (e.code === 'Escape') $('#btnStop').click();
 });
@@ -1233,7 +1241,7 @@ function mountWhatsApp() {
   $('#waReload').onclick = () => $('#wa').reload();
 }
 
-// E-mail: o webmail embutido (para o Arthur ver) + a conexão IMAP do Jarvis (para o cérebro ler)
+// E-mail: o webmail embutido (para o Artur ver) + a conexão IMAP do Jarvis (para o cérebro ler)
 const MAILS = {
   jarvis: ['', 'Gmail (abre no Safari): 1) ligue a <a href="https://myaccount.google.com/signinoptions/twosv" data-mail>Verificação em duas etapas</a>. Sem ela o Google diz que a conta não tem senha de app. 2) Depois abra <a href="https://myaccount.google.com/apppasswords" data-mail>Senhas de app</a>, crie uma chamada Jarvis, copie e cole aqui. Outlook: <a href="https://account.live.com/proofs/AppPassword" data-mail>senhas de app da Microsoft</a>. iCloud: <a href="https://account.apple.com/account/manage" data-mail>Conta Apple</a> › Senhas específicas de app.'],
   gmail: ['https://mail.google.com/mail/', ''],
